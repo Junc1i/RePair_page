@@ -1,0 +1,9 @@
+# Local sources, maintenance notes and release archives
+/figures/
+/README.md
+*.pdf
+*.zip
+/tmp/
+/.vscode/
+.DS_Store
+Thumbs.db

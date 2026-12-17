@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RePair: Mining Multi-Directional Regional Preferences from Imperfect Pairs</title>
+  <meta name="description" content="RePair learns from the details that different images get right. Explore regional preference learning for text-to-image generation on FLUX.2 and Ideogram 4.">
+  <meta name="author" content="Junchao Yi, Rui Zhao, Fengda Zhang, Jiachun Pan, Kehan Li, Tingrui Han, Ping Hu, Xiaofeng Zhu, Weijia Wu, Alex Jinpeng Wang">
+  <meta name="citation_title" content="RePair: Mining Multi-Directional Regional Preferences from Imperfect Pairs">
+  <meta name="citation_author" content="Junchao Yi">
+  <meta name="citation_author" content="Rui Zhao">
+  <meta name="citation_author" content="Fengda Zhang">
+  <meta name="citation_author" content="Jiachun Pan">
+  <meta name="citation_author" content="Kehan Li">
+  <meta name="citation_author" content="Tingrui Han">
+  <meta name="citation_author" content="Ping Hu">
+  <meta name="citation_author" content="Xiaofeng Zhu">
+  <meta name="citation_author" content="Weijia Wu">
+  <meta name="citation_author" content="Alex Jinpeng Wang">
+  <meta name="citation_publication_date" content="2026/12/15">
+  <meta name="citation_doi" content="10.48550/arXiv.2612.24868">
+  <meta name="citation_pdf_url" content="https://arxiv.org/pdf/2612.24868v1">
+  <link rel="canonical" href="https://junc1i.github.io/RePair_page/">
+  <meta property="og:title" content="RePair: Mining Multi-Directional Regional Preferences from Imperfect Pairs">
+  <meta property="og:description" content="A single pair of imperfect generations can teach a model which details to keep from each image.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://junc1i.github.io/RePair_page/">
+  <meta property="og:image" content="https://junc1i.github.io/RePair_page/assets/figures/teaser.webp">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    document.documentElement.classList.add('js');
+    try {
+      if (localStorage.getItem('repair-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+    } catch {}
+  </script>
+  <script defer src="script.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M20.7 13.3A9 9 0 0 1 10.7 3.2a9 9 0 1 0 10 10.1Z"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.3"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19m0-14-1.5 1.5m-11 11L5 19"/></symbol>
+    <symbol id="menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+    <symbol id="paper" viewBox="0 0 24 24"><path d="M13.5 2.5H6A1.5 1.5 0 0 0 4.5 4v16A1.5 1.5 0 0 0 6 21.5h12a1.5 1.5 0 0 0 1.5-1.5V8.5zM13.5 2.5v6h6M8.5 13h7m-7 4h5"/></symbol>
+    <symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7A11.6 11.6 0 0 0 8.33 23.3c.58.1.79-.25.79-.56v-2.16c-3.23.7-3.91-1.36-3.91-1.36-.52-1.35-1.29-1.7-1.29-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.78 1.19 1.78 1.19 1.04 1.78 2.72 1.27 3.39.97.1-.75.4-1.27.74-1.56-2.58-.3-5.29-1.29-5.29-5.73 0-1.27.45-2.3 1.2-3.12-.12-.29-.52-1.47.11-3.07 0 0 .98-.31 3.2 1.19a11.14 11.14 0 0 1 5.8 0c2.22-1.5 3.2-1.19 3.2-1.19.63 1.6.23 2.78.11 3.07.75.82 1.2 1.85 1.2 3.12 0 4.46-2.72 5.43-5.31 5.72.42.36.79 1.07.79 2.16v3.19c0 .32.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></symbol>
+    <symbol id="split" viewBox="0 0 24 24"><path d="M12 2v20m-4-5H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4m8 0h4a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-4"/></symbol>
+    <symbol id="bars" viewBox="0 0 24 24"><path d="M4 19v-5m6 5V5m6 14V9m5 10H2" stroke-width="2.3"/></symbol>
+    <symbol id="aperture" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m15 3-6 9m12-3H10m9 9-6-9m-4 12 6-9M3 15h11M5 6l6 9"/></symbol>
+    <symbol id="quote" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2.5 10.5C2.5 6.9 5.6 4.2 9 4v2.6c-1.9.4-3.4 1.9-3.5 3.9H10v8H2.5zm11 0C13.5 6.9 16.6 4.2 20 4v2.6c-1.9.4-3.4 1.9-3.5 3.9H21v8h-7.5z"/></symbol>
+    <symbol id="stars" viewBox="0 0 24 24"><path d="M10.3 4.3c1.3 6.3 2 7 8.3 8.3-6.3 1.4-7 2.1-8.3 8.4C9 14.7 8.3 14 2 12.6c6.3-1.3 7-2 8.3-8.3ZM19 2v5m-2.5-2.5h5"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M14 4h6v6M4 14v6h6M20 4l-6.5 6.5m-3 3L4 20"/></symbol>
+    <symbol id="frame" viewBox="0 0 24 24"><path d="M3.5 9V3.5H9M15 3.5h5.5V9M3.5 15v5.5H9M15 20.5h5.5V15"/></symbol>
+    <symbol id="layers" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8l10-5ZM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
+    <symbol id="left" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></symbol>
+    <symbol id="right" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
+    <symbol id="up" viewBox="0 0 24 24"><path d="M12 20V4m-6 6 6-6 6 6"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15.5 8V5a2 2 0 0 0-2-2H5.8a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2H8"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="zoom-in" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.4"/><path d="m16 16 5 5m-10.5-14v7M7 10.5h7"/></symbol>
+    <symbol id="zoom-out" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.4"/><path d="m16 16 5 5M7 10.5h7"/></symbol>
+  </svg>
+  <a class="skip" href="#overview">Skip to paper</a>
+  <header class="site-header">
+    <div class="wrap nav-wrap">
+      <a class="brand" href="#overview" aria-label="RePair home">
+        <img src="assets/icon.png" alt="" width="216" height="157">RePair
+      </a>
+      <nav id="navigation" aria-label="Paper sections">
+        <a href="#overview" aria-current="location">Overview</a>
+        <a href="#method">Method</a>
+        <a href="#comparisons">Comparisons</a>
+        <a href="#results">Results</a>
+        <a href="#citation">Citation</a>
+      </nav>
+      <div class="nav-tools js-only">
+        <button type="button" id="theme" class="icon-btn" aria-label="Switch to dark mode">
+          <svg class="ico dark-icon"><use href="#moon"/></svg><svg class="ico light-icon"><use href="#sun"/></svg>
+        </button>
+        <button type="button" id="menu-button" class="icon-btn" aria-controls="navigation" aria-expanded="false" aria-label="Open navigation">
+          <svg class="ico"><use href="#menu"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="overview" aria-labelledby="title">
+      <div class="hero">
+        <div class="hero-art" aria-hidden="true">
+          <canvas id="waves"></canvas>
+        </div>
+        <div class="wrap paper-heading">
+          <h1 id="title"><span class="gradient">RePair:</span> Mining <span class="keep">Multi-Directional</span><br class="desktop-break"> <span class="keep">Regional Preferences</span> from <span class="keep">Imperfect Pairs</span></h1>
+          <div class="authors" aria-label="Authors">
+            <div>
+              <span>Junchao Yi<sup>1∗</sup></span>
+              <span>Rui Zhao<sup>3∗</sup></span>
+              <span>Fengda Zhang<sup>4</sup></span>
+              <span>Jiachun Pan<sup>3</sup></span>
+              <span>Kehan Li<sup>6</sup></span>
+            </div>
+            <div>
+              <span>Tingrui Han<sup>6</sup></span>
+              <span>Ping Hu<sup>1</sup></span>
+              <span>Xiaofeng Zhu<sup>5†</sup></span>
+              <span>Weijia Wu<sup>3†</sup></span>
+              <span>Alex Jinpeng Wang<sup>2†</sup></span>
+            </div>
+          </div>
+          <div class="affiliations" aria-label="Affiliations">
+            <div>
+              <span><sup>1</sup>University of Electronic Science and Technology of China</span>
+              <span><sup>2</sup>Central South University</span>
+            </div>
+            <div>
+              <span><sup>3</sup>National University of Singapore</span>
+              <span><sup>4</sup>Nanyang Technological University</span>
+              <span><sup>5</sup>Hainan University</span>
+              <span><sup>6</sup>Huawei</span>
+            </div>
+          </div>
+          <p class="credit"><span><sup>∗</sup> Equal contribution</span><span><sup>†</sup> Corresponding author</span></p>
+          <div class="resources">
+            <a class="pill primary" href="https://arxiv.org/pdf/2612.24868v1" target="_blank" rel="noopener"><svg class="ico"><use href="#paper"/></svg>Paper <span>(PDF)</span></a>
+            <span class="pill code-status"><svg class="ico" aria-hidden="true"><use href="#github"/></svg><span>GitHub Code</span><small>Coming soon</small></span>
+            <a class="pill" href="#citation"><svg class="ico"><use href="#quote"/></svg>BibTeX</a>
+          </div>
+        </div>
+      </div>
+
+      <figure class="wrap teaser" aria-label="Ideogram 4 before and after RePair post-training">
+        <div class="poster-grid">
+          <div class="poster">
+            <a href="assets/figures/teaser.webp" class="poster-open" aria-label="Compare the exhibition posters">
+              <span class="poster-cell" style="--x:109">
+                <img src="assets/figures/teaser.webp" width="3490" height="2180" alt="Shape in Balance, an exhibition poster with a red staircase and seven ivory books" fetchpriority="high">
+              </span>
+              <svg class="ico expand"><use href="#expand"/></svg>
+            </a>
+            <span class="split-line" aria-hidden="true"><svg class="ico"><use href="#left"/><use href="#right"/></svg></span>
+            <input class="scrub" type="range" min="0" max="100" value="50" aria-label="Compare base model and RePair on the exhibition" hidden>
+          </div>
+          <div class="poster">
+            <a href="assets/figures/teaser.webp" class="poster-open" aria-label="Compare the observatory posters">
+              <span class="poster-cell" style="--x:951">
+                <img src="assets/figures/teaser.webp" width="3490" height="2180" alt="Orbits After Dark, an observatory poster showing three astronomers">
+              </span>
+              <svg class="ico expand"><use href="#expand"/></svg>
+            </a>
+            <span class="split-line" aria-hidden="true"><svg class="ico"><use href="#left"/><use href="#right"/></svg></span>
+            <input class="scrub" type="range" min="0" max="100" value="50" aria-label="Compare base model and RePair on the observatory" hidden>
+          </div>
+          <div class="poster">
+            <a href="assets/figures/teaser.webp" class="poster-open" aria-label="Compare the newspaper front pages">
+              <span class="poster-cell" style="--x:1793">
+                <img src="assets/figures/teaser.webp" width="3490" height="2180" alt="The City Observer, a densely typeset newspaper front page">
+              </span>
+              <svg class="ico expand"><use href="#expand"/></svg>
+            </a>
+            <span class="split-line" aria-hidden="true"><svg class="ico"><use href="#left"/><use href="#right"/></svg></span>
+            <input class="scrub" type="range" min="0" max="100" value="50" aria-label="Compare base model and RePair on the newspaper" hidden>
+          </div>
+          <div class="poster">
+            <a href="assets/figures/teaser.webp" class="poster-open" aria-label="Compare the pâtisserie posters">
+              <span class="poster-cell" style="--x:2634">
+                <img src="assets/figures/teaser.webp" width="3490" height="2180" alt="Sugar and Precision, a pâtisserie poster with three chefs and a chocolate sculpture">
+              </span>
+              <svg class="ico expand"><use href="#expand"/></svg>
+            </a>
+            <span class="split-line" aria-hidden="true"><svg class="ico"><use href="#left"/><use href="#right"/></svg></span>
+            <input class="scrub" type="range" min="0" max="100" value="50" aria-label="Compare base model and RePair on the pâtisserie" hidden>
+          </div>
+        </div>
+        <figcaption class="teaser-controls">
+          <span class="model"><svg class="ico"><use href="#layers"/></svg>Ideogram 4</span>
+          <div class="switch js-only" role="group" aria-label="Ideogram 4 outputs" id="poster-mode">
+            <button type="button" aria-pressed="false" data-mode="base" aria-label="Ideogram 4 base model">Base model</button>
+            <button type="button" aria-pressed="false" data-mode="compare" aria-label="Compare by dragging the divider"><svg class="ico"><use href="#split"/></svg>Compare</button>
+            <button type="button" aria-pressed="true" data-mode="repair"><svg class="ico"><use href="#stars"/></svg>RePair</button>
+          </div>
+          <a class="figure-link" href="assets/figures/teaser.webp" data-figure="Figure 1 · Ideogram 4 before and after post-training">Full figure <svg class="ico"><use href="#frame"/></svg></a>
+        </figcaption>
+      </figure>
+
+      <article class="abstract reading">
+        <h2>Abstract</h2>
+        <p>Two images generated from the same prompt can make different mistakes. One might show the correct number of apples, while the other spells the label on a cup correctly. Choosing one image as the overall winner discards part of this information. <strong>RePair</strong> learns from <strong>multi-directional regional preferences</strong>. We generate images that share a layout but vary in local details, then use a vision-language model to find and verify which image better satisfies each part of the prompt. A signed, region-normalized objective trains on each comparison independently, so different regions can favor different images in the same pair. With approximately <strong>5,000 automatically mined pairs per model</strong>, RePair improves compositional text-to-image generation on both FLUX.2 and Ideogram 4.</p>
+      </article>
+    </section>
+
+    <section class="block tinted" id="method" aria-labelledby="method-title">
+      <div class="wrap">
+        <h2 id="method-title">How RePair works</h2>
+        <div class="switch centered js-only" role="group" aria-label="Method figure" id="method-views">
+          <button type="button" aria-pressed="true">Motivation</button>
+          <button type="button" aria-pressed="false">Data pipeline</button>
+          <button type="button" aria-pressed="false">Optimization</button>
+        </div>
+        <div id="method-figures">
+          <figure>
+            <a class="diagram" href="assets/figures/motivation.webp" data-figure="Figure 2 · Multi-directional regional preferences">
+              <img loading="lazy" src="assets/figures/motivation.webp" width="3644" height="1292" alt="Global DPO chooses a single winner. RePair favors one image for its six apples and the other for the label FRESH on the blue cup.">
+              <svg class="ico expand"><use href="#expand"/></svg>
+            </a>
+            <figcaption><strong>One pair, two directions.</strong> Image A has six apples. Image B gets the word “FRESH” right. RePair keeps both preferences. Opposing directions occur in 40.9% of the mined FLUX.2 pairs and 46.4% of the Ideogram 4 pairs.</figcaption>
+          </figure>
+          <figure>
+            <a class="diagram" href="assets/figures/pipeline.webp" data-figure="Figure 3 · Correlated generation and regional preference mining">
+              <img loading="lazy" src="assets/figures/pipeline.webp" width="3385" height="1221" alt="Correlated noise produces comparable lighthouse scenes. A verifier evaluates the bird and the boat separately and checks consistency outside those regions.">
+              <svg class="ico expand"><use href="#expand"/></svg>
+            </a>
+            <figcaption><strong>Mining comparable regions.</strong> For each prompt, ten candidates share a noise component to keep their layouts similar. A vision-language model locates and verifies differences. Filtering out ambiguous comparisons and unrelated scene changes leaves 5,025 FLUX.2 pairs and 4,887 Ideogram 4 pairs.</figcaption>
+          </figure>
+          <figure>
+            <a class="diagram" href="assets/figures/overview.webp" data-figure="Figure 4 · RePair optimization overview">
+              <img loading="lazy" src="assets/figures/overview.webp" width="2108" height="919" alt="RePair compares policy and reference token errors, maps boxes to soft masks, and averages the signed regional preference losses.">
+              <svg class="ico expand"><use href="#expand"/></svg>
+            </a>
+            <figcaption><strong>Optimizing each preference.</strong> RePair evaluates both images with the same noise and timestep. It normalizes flow-matching errors within each region and computes a separate loss for each preference before averaging. This preserves opposing signals and keeps large objects from dominating the update.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="block wrap" id="comparisons" aria-labelledby="comparisons-title">
+      <h2 id="comparisons-title">Visual comparisons</h2>
+      <div class="js-only explorer">
+        <div class="switch centered" role="group" aria-label="Comparison model" id="comparison-model">
+          <button type="button" aria-pressed="true">FLUX.2</button>
+          <button type="button" aria-pressed="false">Ideogram 4</button>
+        </div>
+        <div class="samples" role="group" aria-label="Choose an example" id="samples"></div>
+        <div class="case-header">
+          <div aria-live="polite" aria-atomic="true">
+            <h3 id="case-title"></h3>
+            <p id="case-text"></p>
+          </div>
+          <div class="case-nav" id="case-nav">
+            <button type="button" class="icon-btn outlined" id="prev-case" aria-label="Previous example"><svg class="ico"><use href="#left"/></svg></button>
+            <span id="case-number"></span>
+            <button type="button" class="icon-btn outlined" id="next-case" aria-label="Next example"><svg class="ico"><use href="#right"/></svg></button>
+          </div>
+        </div>
+        <div class="pair-select">
+          <label for="baseline">Compare RePair with</label>
+          <select id="baseline"><option>Base model</option><option>SFT</option><option>Vanilla DPO</option><option>BiDPO</option></select>
+        </div>
+        <div id="comparison-grid"></div>
+        <div class="figure-footer">
+          <span id="figure-info"></span>
+          <a class="figure-link" id="full-comparison" href="assets/figures/figure-5.webp" data-figure="Figure 5">Full figure <svg class="ico"><use href="#frame"/></svg></a>
+        </div>
+      </div>
+      <noscript>
+        <p>Open the paper figures to compare Base, SFT, Vanilla DPO, BiDPO and RePair.</p>
+        <p><a href="assets/figures/figure-5.webp">FLUX.2 main results</a> · <a href="assets/figures/figure-6.webp">FLUX.2 additional results</a> · <a href="assets/figures/figure-8.webp">Ideogram 4</a></p>
+      </noscript>
+    </section>
+
+    <section class="block tinted" id="results" aria-labelledby="results-title">
+      <div class="wrap">
+        <h2 id="results-title">Quantitative results</h2>
+        <p class="intro">RePair improves all seven benchmarks over the base models. The gains below show the absolute change in each score.</p>
+        <div class="tables">
+          <div class="score-panel flux-panel">
+            <div class="score-heading">
+              <svg class="ico"><use href="#layers"/></svg>
+              <div><h3 id="flux-title">FLUX.2-klein-base-9B</h3><p>Natural-language prompts</p></div>
+              <a href="https://arxiv.org/pdf/2612.24868v1#page=7" target="_blank" rel="noopener">Table 1 <svg class="ico"><use href="#expand"/></svg></a>
+            </div>
+            <table aria-labelledby="flux-title">
+            <thead><tr><th scope="col">Method</th><th scope="col">GenEval</th><th scope="col">DPG-Bench</th><th scope="col">OneIG-Bench EN</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Base</th><td>0.83</td><td>85.41</td><td>0.547</td></tr>
+              <tr><th scope="row">SFT</th><td>0.83</td><td>85.47</td><td>0.544</td></tr>
+              <tr><th scope="row">Vanilla DPO</th><td>0.84</td><td>85.55</td><td>0.549</td></tr>
+              <tr><th scope="row">BiDPO</th><td>0.84</td><td>85.72</td><td>0.545</td></tr>
+              <tr class="ours"><th scope="row">RePair</th><td>0.87</td><td>86.29</td><td>0.576</td></tr>
+            </tbody>
+            </table>
+          </div>
+          <div class="score-panel ideo-panel">
+            <div class="score-heading">
+              <svg class="ico"><use href="#aperture"/></svg>
+              <div><h3 id="ideo-title">Ideogram 4</h3><p>Structured JSON prompts</p></div>
+              <a href="https://arxiv.org/pdf/2612.24868v1#page=7" target="_blank" rel="noopener">Table 2 <svg class="ico"><use href="#expand"/></svg></a>
+            </div>
+            <table aria-labelledby="ideo-title">
+            <thead><tr><th scope="col">Method</th><th scope="col">7Bench</th><th scope="col">Spatial<wbr>GenEval</th><th scope="col">PRISM</th><th scope="col">X-Omni</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Base</th><td>0.69</td><td>0.84</td><td>0.92</td><td>0.97</td></tr>
+              <tr><th scope="row">SFT</th><td>0.68</td><td>0.81</td><td>0.90</td><td>0.95</td></tr>
+              <tr><th scope="row">Vanilla DPO</th><td>0.70</td><td>0.83</td><td>0.89</td><td>0.96</td></tr>
+              <tr><th scope="row">BiDPO</th><td>0.70</td><td>0.83</td><td>0.91</td><td>0.97</td></tr>
+              <tr class="ours"><th scope="row">RePair</th><td>0.72</td><td>0.85</td><td>0.93</td><td>0.98</td></tr>
+            </tbody>
+            </table>
+          </div>
+        </div>
+        <p class="table-note">The Ideogram 4 benchmarks measure layout control, spatial reasoning, prompt alignment and text rendering, respectively.</p>
+
+        <div class="score-panel cross-panel">
+          <div class="score-heading">
+            <svg class="ico"><use href="#bars"/></svg>
+            <div><h3 id="models-title">Comparison with other text-to-image models</h3>
+              <p>FLUX.2 with RePair leads on OneIG-Bench EN with a score of <strong>0.576</strong>.</p>
+            </div>
+            <a href="https://arxiv.org/pdf/2612.24868v1#page=7" target="_blank" rel="noopener">Table 3 <svg class="ico"><use href="#expand"/></svg></a>
+          </div>
+          <table id="model-scores" aria-labelledby="models-title" aria-describedby="scores-note">
+            <thead><tr><th scope="col">Model</th><th scope="col">GenEval</th><th scope="col">DPG-Bench</th><th scope="col">OneIG-Bench EN</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">OmniGen2</th><td>0.95</td><td>83.57</td><td>0.475</td></tr>
+              <tr><th scope="row">Qwen-Image</th><td>0.87</td><td>88.32</td><td>0.539</td></tr>
+              <tr><th scope="row">FLUX.1-dev</th><td>0.66</td><td>83.84</td><td>0.434</td></tr>
+              <tr><th scope="row">Z-Image</th><td>0.84</td><td>88.14</td><td>0.546</td></tr>
+              <tr><th scope="row">FLUX.2-klein-base-9B</th><td>0.83</td><td>85.41</td><td>0.547</td></tr>
+              <tr class="ours"><th scope="row">FLUX.2 + RePair</th><td>0.87</td><td>86.29</td><td>0.576</td></tr>
+            </tbody>
+          </table>
+          <p id="scores-note"><span><svg class="ico"><use href="#stars"/></svg>Best in column</span> Higher scores are better. Each model follows its official benchmark protocol.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="block reading" id="citation" aria-labelledby="citation-title">
+      <h2 id="citation-title">Citation</h2>
+      <div class="citation-box">
+        <div class="code-tools">
+          <span>BibTeX</span>
+          <button type="button" id="copy-bibtex" class="js-only" aria-live="polite"><svg class="ico"><use href="#copy"/></svg><span>Copy</span></button>
+        </div>
+        <pre><code id="bibtex">@misc{yi2026repair,
+  title = {{RePair}: Mining Multi-Directional Regional Preferences from Imperfect Pairs},
+  author = {Junchao Yi and Rui Zhao and Fengda Zhang and Jiachun Pan and
+    Kehan Li and Tingrui Han and Ping Hu and Xiaofeng Zhu and
+    Weijia Wu and Alex Jinpeng Wang},
+  year = {2026},
+  eprint = {2612.24868},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.CV},
+  url = {https://arxiv.org/abs/2612.24868}
+}</code></pre>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <a class="brand" href="#overview"><img src="assets/icon.png" alt="" width="216" height="157">RePair</a>
+      <a class="back" href="#overview">Back to top <svg class="ico"><use href="#up"/></svg></a>
+    </div>
+  </footer>
+
+  <dialog id="viewer" aria-labelledby="view-title">
+    <div class="viewer-bar">
+      <h3 id="view-title"></h3>
+      <div class="viewer-actions">
+        <button type="button" class="icon-btn" id="zoom" aria-label="Zoom in"><svg class="ico"><use href="#zoom-in"/></svg></button>
+        <button type="button" class="icon-btn" id="close-view" aria-label="Close viewer" autofocus><svg class="ico"><use href="#close"/></svg></button>
+      </div>
+    </div>
+    <div class="viewer-viewport"><div id="view-content"></div></div>
+    <div class="viewer-footer">
+      <button type="button" class="icon-btn outlined" id="prev-view" aria-label="Previous comparison"><svg class="ico"><use href="#left"/></svg></button>
+      <p id="view-caption" aria-live="polite"></p>
+      <button type="button" class="icon-btn outlined" id="next-view" aria-label="Next comparison"><svg class="ico"><use href="#right"/></svg></button>
+    </div>
+  </dialog>
+</body>
+</html>
